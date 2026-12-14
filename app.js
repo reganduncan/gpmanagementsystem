@@ -67,7 +67,9 @@ const bmiCategory = getBMICategory(bmi);
 
     // Create a patient object
 let patient = {
-    id: nextPatientId,
+    id: editingPatientId === null
+    ? nextPatientId
+    : editingPatientId,
     firstName: firstName,
     lastName: lastName,
     dob: dob,
@@ -91,35 +93,72 @@ if (validationErrors.length > 0) {
 
     return;
 }
-    // Add patient to the array
+   // Save a new patient or update an existing patient
+const isEditing = editingPatientId !== null;
+
+// Keep a copy in case saving fails
+const previousPatients = [...patientCollection];
+
+if (isEditing) {
+
+    // Find the existing patient's position
+    const patientIndex = patientCollection.findIndex(
+        function(p) {
+            return p.id === editingPatientId;
+        }
+    );
+
+    if (patientIndex === -1) {
+        message.textContent = "Patient not found.";
+        return;
+    }
+
+    // Replace the existing patient record
+    patientCollection[patientIndex] = patient;
+
+} else {
+
+    // Add a new patient
     patientCollection.push(patient);
+}
 
-    // Save patients to Local Storage
-    try {
-        localStorage.setItem(
-            "patients",
-            JSON.stringify(patientCollection)
-        );
+// Save changes to Local Storage
+try {
 
+    localStorage.setItem(
+        "patients",
+        JSON.stringify(patientCollection)
+    );
+
+    if (!isEditing) {
         localStorage.setItem(
             "nextPatientId",
             String(nextPatientId + 1)
         );
-    } catch (error) {
-        patientCollection.pop();
-        message.textContent = "Unable to save patient. Please try again.";
-        return;
+
+        nextPatientId++;
     }
 
-    nextPatientId++;
+} catch (error) {
+
+    patientCollection = previousPatients;
+
+    message.textContent =
+        "Unable to save patient. Please try again.";
+
+    return;
+}
+
+
+// Reset editing mode
+editingPatientId = null;
+
+document.getElementById("addPatientBtn").textContent =
+    "Add Patient";
+
 
 // Refresh the patient table
     displayPatients();
-
-    // Show confirmation message
-    message.textContent =
-        "Patient " + firstName + " " + lastName +
-        " saved successfully. Patient ID: " + patient.id;
 
     // Clear the form
     document.getElementById("firstName").value = "";
@@ -164,7 +203,7 @@ const dob = new Date(year, month - 1, day);
 
 const validDate =
     /^\d{4}-\d{2}-\d{2}$/.test(patient.dob) &&
-    dob.getFullYear() === year &&
+    dob.getFullYear() === year &&// Show
     dob.getMonth() === month - 1 &&
     dob.getDate() === day;
 
@@ -317,7 +356,8 @@ function displayPatients(patients = patientCollection) {
         "BMI Category",
         "Mobile",
         "Email",
-        "Health Information"
+        "Health Information",
+        "Actions"
     ];
 
     const headerRow = document.createElement("tr");
@@ -374,6 +414,26 @@ function displayPatients(patients = patientCollection) {
             row.appendChild(td);
 
         });
+
+        // Create an Edit button for this patient
+const actionCell = document.createElement("td");
+
+const editButton = document.createElement("button");
+
+editButton.type = "button";
+editButton.textContent = "Edit";
+
+editButton.setAttribute(
+    "aria-label",
+    "Edit patient " + patient.firstName + " " + patient.lastName
+);
+
+editButton.addEventListener("click", function() {
+    editPatient(patient.id);
+});
+
+actionCell.appendChild(editButton);
+row.appendChild(actionCell);
 
         tbody.appendChild(row);
 
@@ -447,3 +507,46 @@ document.getElementById("searchBtn")
 // Show all patients button
 document.getElementById("showAllBtn")
     .addEventListener("click", showAllPatients);
+
+    // Keep track of the patient being edited
+let editingPatientId = null;
+
+
+// Load a patient's details into the form
+function editPatient(patientId) {
+
+    const patient = patientCollection.find(function(p) {
+        return p.id === patientId;
+    });
+
+    if (!patient) {
+        document.getElementById("message").textContent =
+            "Patient not found.";
+        return;
+    }
+
+    // Remember which patient is being edited
+    editingPatientId = patient.id;
+
+    // Fill the form with existing patient details
+    document.getElementById("firstName").value = patient.firstName;
+    document.getElementById("lastName").value = patient.lastName;
+    document.getElementById("dob").value = patient.dob;
+    document.getElementById("gender").value = patient.gender;
+    document.getElementById("height").value = patient.height;
+    document.getElementById("weight").value = patient.weight;
+    document.getElementById("phone").value = patient.phone;
+    document.getElementById("email").value = patient.email;
+    document.getElementById("condition").value = patient.condition || "";
+
+    // Change button text
+    document.getElementById("addPatientBtn").textContent =
+        "Save Changes";
+
+    // Show feedback
+    document.getElementById("message").textContent =
+        "Editing patient ID: " + patient.id;
+
+    // Move to the form
+    document.getElementById("firstName").focus();
+}

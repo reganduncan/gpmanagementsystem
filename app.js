@@ -384,3 +384,66 @@ function displayPatients(patients = patientCollection) {
 }
 // Display saved patients when the page loads
 displayPatients();
+
+// Search for patients by first or last name
+function searchPatients() {
+
+    const searchText = document
+        .getElementById("searchBox")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const patientTable = document.getElementById("patientTable");
+
+    // Check if the search box is empty
+    if (searchText === "") {
+
+        patientTable.textContent =
+            "Please enter a patient name to search.";
+
+        return;
+    }
+
+    // Find matching patients
+    const matchingPatients = patientCollection.filter(
+        function(patient) {
+
+            const firstName = patient.firstName.toLowerCase();
+            const lastName = patient.lastName.toLowerCase();
+
+            return firstName.includes(searchText) ||
+                   lastName.includes(searchText);
+        }
+    );
+
+    // Check if any patients were found
+    if (matchingPatients.length === 0) {
+
+        patientTable.textContent =
+            "No matching patients found.";
+
+        return;
+    }
+
+    // Display matching patient records
+    displayPatients(matchingPatients);
+}
+
+
+// Display all patients
+function showAllPatients() {
+
+    document.getElementById("searchBox").value = "";
+
+    displayPatients();
+}
+
+// Search button
+document.getElementById("searchBtn")
+    .addEventListener("click", searchPatients);
+
+
+// Show all patients button
+document.getElementById("showAllBtn")
+    .addEventListener("click", showAllPatients);

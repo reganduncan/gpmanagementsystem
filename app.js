@@ -69,7 +69,15 @@ function addPatient() {
         email: email,
         condition: condition
     };
+// Validate patient before saving
+let validationErrors = validatePatient(patient);
 
+if (validationErrors.length > 0) {
+
+    message.textContent = validationErrors.join(" ");
+
+    return;
+}
     // Add patient to the array
     patientCollection.push(patient);
 
@@ -107,4 +115,106 @@ function addPatient() {
     document.getElementById("phone").value = "";
     document.getElementById("email").value = "";
     document.getElementById("condition").value = "";
+}
+// Validate patient information
+function validatePatient(patient) {
+
+    let errors = [];
+
+    // Check first name
+    if (!/^[a-zA-Z'-]{2,20}$/.test(patient.firstName)) {
+        errors.push(
+            "First name must contain 2-20 valid characters."
+        );
+    }
+
+    // Check last name
+    if (!/^[a-zA-Z'-]{2,30}$/.test(patient.lastName)) {
+        errors.push(
+            "Last name must contain 2-30 valid characters."
+        );
+    }
+
+   // Check date of birth and age
+const today = new Date();
+
+const dateParts = patient.dob.split("-");
+
+const year = Number(dateParts[0]);
+const month = Number(dateParts[1]);
+const day = Number(dateParts[2]);
+
+const dob = new Date(year, month - 1, day);
+
+const validDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(patient.dob) &&
+    dob.getFullYear() === year &&
+    dob.getMonth() === month - 1 &&
+    dob.getDate() === day;
+
+let age = today.getFullYear() - year;
+
+const birthdayPassed =
+    today.getMonth() > month - 1 ||
+    (today.getMonth() === month - 1 &&
+     today.getDate() >= day);
+
+if (!birthdayPassed) {
+    age--;
+}
+
+if (!validDate ||
+    dob > today ||
+    age < 0 ||
+    age > 120) {
+
+    errors.push(
+        "Enter a valid date of birth giving an age between 0 and 120."
+    );
+}
+
+    // Check height
+    if (!Number.isFinite(patient.height) ||
+        patient.height < 30 ||
+        patient.height > 200) {
+
+        errors.push(
+            "Height must be between 30 and 200 cm."
+        );
+    }
+
+    // Check weight
+    if (!Number.isFinite(patient.weight) ||
+        patient.weight < 1 ||
+        patient.weight > 200) {
+
+        errors.push(
+            "Weight must be between 1 and 200 kg."
+        );
+    }
+
+    // Check sex
+    if (patient.gender !== "Male" &&
+        patient.gender !== "Female") {
+
+        errors.push(
+            "Please select Male or Female."
+        );
+    }
+
+    // Check UK mobile number
+    if (!/^07\d{9}$/.test(patient.phone)) {
+        errors.push(
+            "Mobile number must contain 11 digits and begin with 07."
+        );
+    }
+
+    // Check email address
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email)) {
+        errors.push(
+            "Please enter a valid email address."
+        );
+    }
+
+    return errors;
 }

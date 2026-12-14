@@ -113,6 +113,9 @@ if (validationErrors.length > 0) {
 
     nextPatientId++;
 
+// Refresh the patient table
+    displayPatients();
+
     // Show confirmation message
     message.textContent =
         "Patient " + firstName + " " + lastName +
@@ -282,3 +285,102 @@ function getBMICategory(bmi) {
 
     return "Obese";
 }
+// Display all patient records
+function displayPatients(patients = patientCollection) {
+
+    const patientTable = document.getElementById("patientTable");
+
+    // Clear previous results
+    patientTable.innerHTML = "";
+
+    // Show message if there are no patients
+    if (patients.length === 0) {
+
+        patientTable.textContent = "No patient records available.";
+        return;
+    }
+
+    // Create a table
+    const table = document.createElement("table");
+
+    // Create table headings
+    const headings = [
+        "Patient ID",
+        "First Name",
+        "Last Name",
+        "Date of Birth",
+        "Age",
+        "Sex",
+        "Height (cm)",
+        "Weight (kg)",
+        "BMI",
+        "BMI Category",
+        "Mobile",
+        "Email",
+        "Health Information"
+    ];
+
+    const headerRow = document.createElement("tr");
+
+    headings.forEach(function(heading) {
+
+        const th = document.createElement("th");
+        th.textContent = heading;
+        headerRow.appendChild(th);
+
+    });
+
+    const thead = document.createElement("thead");
+    thead.appendChild(headerRow);
+    table.appendChild(thead);
+
+    // Create table body
+    const tbody = document.createElement("tbody");
+
+    patients.forEach(function(patient) {
+
+        const row = document.createElement("tr");
+
+        // Calculate current age and BMI
+        const age = calculateAge(patient.dob);
+
+        const bmi = calculateBMI(
+            patient.height,
+            patient.weight
+        );
+
+        const bmiCategory = getBMICategory(bmi);
+
+        const patientData = [
+            patient.id,
+            patient.firstName,
+            patient.lastName,
+            patient.dob,
+            age,
+            patient.gender,
+            patient.height,
+            patient.weight,
+            bmi.toFixed(1),
+            bmiCategory,
+            patient.phone,
+            patient.email,
+            patient.condition || "None"
+        ];
+
+        patientData.forEach(function(value) {
+
+            const td = document.createElement("td");
+            td.textContent = value;
+            row.appendChild(td);
+
+        });
+
+        tbody.appendChild(row);
+
+    });
+
+    table.appendChild(tbody);
+    patientTable.appendChild(table);
+}
+// Display saved patients when the page loads
+displayPatients();

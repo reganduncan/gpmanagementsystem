@@ -55,20 +55,33 @@ function addPatient() {
         message.textContent = "Please complete all required fields.";
         return;
     }
+// Calculate age, BMI and BMI category
+const age = calculateAge(dob);
+
+const bmi = calculateBMI(
+    Number(height),
+    Number(weight)
+);
+
+const bmiCategory = getBMICategory(bmi);
 
     // Create a patient object
-    let patient = {
-        id: nextPatientId,
-        firstName: firstName,
-        lastName: lastName,
-        dob: dob,
-        gender: gender,
-        height: Number(height),
-        weight: Number(weight),
-        phone: phone,
-        email: email,
-        condition: condition
-    };
+let patient = {
+    id: nextPatientId,
+    firstName: firstName,
+    lastName: lastName,
+    dob: dob,
+    gender: gender,
+    height: Number(height),
+    weight: Number(weight),
+    phone: phone,
+    email: email,
+    condition: condition,
+    age: age,
+    bmi: bmi,
+    bmiCategory: bmiCategory
+};
+
 // Validate patient before saving
 let validationErrors = validatePatient(patient);
 
@@ -217,4 +230,55 @@ if (!validDate ||
     }
 
     return errors;
+}
+// Calculate patient age
+function calculateAge(dob) {
+
+    const birthDate = new Date(dob + "T00:00:00");
+    const today = new Date();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+
+    const birthdayPassed =
+        today.getMonth() > birthDate.getMonth() ||
+        (today.getMonth() === birthDate.getMonth() &&
+         today.getDate() >= birthDate.getDate());
+
+    if (!birthdayPassed) {
+        age--;
+    }
+
+    return age;
+}
+
+
+// Calculate Body Mass Index
+function calculateBMI(height, weight) {
+
+    // Convert height from centimetres to metres
+    const heightMetres = height / 100;
+
+    // BMI = weight / height squared
+    const bmi = weight / (heightMetres * heightMetres);
+
+    return Number(bmi.toFixed(1));
+}
+
+
+// Determine BMI category
+function getBMICategory(bmi) {
+
+    if (bmi < 18.5) {
+        return "Underweight";
+    }
+
+    if (bmi < 25) {
+        return "Normal";
+    }
+
+    if (bmi < 30) {
+        return "Overweight";
+    }
+
+    return "Obese";
 }

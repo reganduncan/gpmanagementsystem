@@ -458,7 +458,12 @@ row.appendChild(actionCell);
 
     table.appendChild(tbody);
     patientTable.appendChild(table);
+
+// Update statistics
+displayStatistics();
 }
+
+
 // Display saved patients when the page loads
 displayPatients();
 
@@ -632,3 +637,116 @@ function deletePatient(patientId) {
         "Patient " + patient.firstName + " " +
         patient.lastName + " deleted successfully.";
 }
+// Calculate and display patient statistics
+function displayStatistics() {
+
+    const statistics = document.getElementById("statistics");
+
+    // Clear previous statistics
+    statistics.innerHTML = "";
+
+    // Check if there are no patients
+    if (patientCollection.length === 0) {
+        statistics.textContent = "No patient statistics available.";
+        return;
+    }
+
+    // Total number of patients
+    const totalPatients = patientCollection.length;
+
+    // Store BMI totals and counts by sex
+    let maleBMITotal = 0;
+    let femaleBMITotal = 0;
+
+    let maleCount = 0;
+    let femaleCount = 0;
+
+    // Count patients in each BMI category
+    let underweightCount = 0;
+    let normalCount = 0;
+    let overweightCount = 0;
+    let obeseCount = 0;
+
+    // Count female patients aged 50 or above
+    let femalesOver50 = 0;
+
+    // Process each patient
+    patientCollection.forEach(function(patient) {
+
+        const age = calculateAge(patient.dob);
+
+        // Calculate BMI using height and weight
+        const bmi = calculateBMI(
+            patient.height,
+            patient.weight
+        );
+
+        const category = getBMICategory(
+            patient.weight /
+            Math.pow(patient.height / 100, 2)
+        );
+
+        // Calculate BMI totals by sex
+        if (patient.gender === "Male") {
+
+            maleBMITotal += bmi;
+            maleCount++;
+
+        } else if (patient.gender === "Female") {
+
+            femaleBMITotal += bmi;
+            femaleCount++;
+
+            // Check female patients aged 50+
+            if (age >= 50) {
+                femalesOver50++;
+            }
+        }
+
+        // Count BMI categories
+        if (category === "Underweight") {
+            underweightCount++;
+
+        } else if (category === "Normal") {
+            normalCount++;
+
+        } else if (category === "Overweight") {
+            overweightCount++;
+
+        } else if (category === "Obese") {
+            obeseCount++;
+        }
+
+    });
+
+    // Calculate average BMI
+    const averageMaleBMI = maleCount > 0
+        ? (maleBMITotal / maleCount).toFixed(1)
+        : "N/A";
+
+    const averageFemaleBMI = femaleCount > 0
+        ? (femaleBMITotal / femaleCount).toFixed(1)
+        : "N/A";
+
+    // Create statistics display
+    const results = [
+        "Total Patients: " + totalPatients,
+        "Average Male BMI: " + averageMaleBMI,
+        "Average Female BMI: " + averageFemaleBMI,
+        "Underweight: " + underweightCount,
+        "Normal: " + normalCount,
+        "Overweight: " + overweightCount,
+        "Obese: " + obeseCount,
+        "Female Patients Aged 50+: " + femalesOver50
+    ];
+
+    results.forEach(function(result) {
+
+        const paragraph = document.createElement("p");
+        paragraph.textContent = result;
+        statistics.appendChild(paragraph);
+
+    });
+}
+// Display statistics when the page loads
+displayStatistics();

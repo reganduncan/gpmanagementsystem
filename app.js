@@ -433,6 +433,23 @@ editButton.addEventListener("click", function() {
 });
 
 actionCell.appendChild(editButton);
+// Create a Delete button
+const deleteButton = document.createElement("button");
+
+deleteButton.type = "button";
+deleteButton.textContent = "Delete";
+
+deleteButton.setAttribute(
+    "aria-label",
+    "Delete patient " + patient.firstName + " " + patient.lastName
+);
+
+deleteButton.addEventListener("click", function() {
+    deletePatient(patient.id);
+});
+
+actionCell.appendChild(deleteButton);
+
 row.appendChild(actionCell);
 
         tbody.appendChild(row);
@@ -549,4 +566,69 @@ function editPatient(patientId) {
 
     // Move to the form
     document.getElementById("firstName").focus();
+}
+// Delete a patient record
+function deletePatient(patientId) {
+
+    // Find the selected patient
+    const patient = patientCollection.find(function(p) {
+        return p.id === patientId;
+    });
+
+    if (!patient) {
+        document.getElementById("message").textContent =
+            "Patient not found.";
+        return;
+    }
+
+    // Ask for confirmation
+    const confirmed = confirm(
+        "Are you sure you want to delete " +
+        patient.firstName + " " + patient.lastName +
+        " (Patient ID: " + patient.id + ")?"
+    );
+
+    // Stop if the user selects Cancel
+    if (!confirmed) {
+        document.getElementById("message").textContent =
+            "Patient deletion cancelled.";
+        return;
+    }
+
+    // Keep a copy in case saving fails
+    const previousPatients = [...patientCollection];
+
+    // Remove the selected patient
+    patientCollection = patientCollection.filter(function(p) {
+        return p.id !== patientId;
+    });
+
+    // Save the updated collection
+    try {
+        localStorage.setItem(
+            "patients",
+            JSON.stringify(patientCollection)
+        );
+    } catch (error) {
+        patientCollection = previousPatients;
+
+        document.getElementById("message").textContent =
+            "Unable to delete patient. Please try again.";
+        return;
+    }
+
+    // Clear edit mode if this patient was being edited
+    if (editingPatientId === patientId) {
+        editingPatientId = null;
+        document.getElementById("addPatientBtn").textContent =
+            "Add Patient";
+    }
+
+    // Update the display
+    displayPatients();
+
+    // Show confirmation
+    document.getElementById("message").textContent =
+        "Patient " + patient.firstName + " " +
+        patient.lastName + " deleted successfully.";
 }

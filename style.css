@@ -1,15 +1,179 @@
+/* General page styling */
+* {
+    box-sizing: border-box;
+}
+
 body {
     font-family: Arial, sans-serif;
-    margin: 20px;
+    background-color: #f4f7fb;
+    color: #222;
+    margin: 0;
+    padding: 20px;
+    line-height: 1.6;
 }
 
+/* Main heading */
 h1 {
     text-align: center;
-    color: navy;
+    color: #003366;
+    margin-bottom: 30px;
 }
 
-button {
-    background-color: navy;
-    color: white;
+h2 {
+    color: #003366;
+    margin-top: 0;
+}
+
+/* Main container */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+/* Individual sections */
+section {
+    background-color: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+}
+
+/* Form labels */
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+/* Form fields */
+input,
+select,
+textarea {
+    width: 100%;
     padding: 10px;
+    border: 1px solid #777;
+    border-radius: 4px;
+    font-size: 16px;
+    font-family: Arial, sans-serif;
+}
+
+/* Form field focus */
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 3px solid #ffbf47;
+    outline-offset: 2px;
+}
+
+/* Buttons */
+button {
+    background-color: #003366;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    margin-top: 15px;
+    margin-right: 8px;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+/* Button hover */
+button:hover {
+    background-color: #005599;
+}
+
+/* Keyboard focus */
+button:focus-visible {
+    outline: 3px solid #ffbf47;
+    outline-offset: 3px;
+}
+
+/* Feedback messages */
+#message {
+    font-weight: bold;
+    margin-top: 15px;
+    color: #003366;
+}
+
+/* Patient statistics */
+#statistics {
+    background-color: #eef4fa;
+    padding: 15px;
+    border-radius: 5px;
+}
+
+#statistics p {
+    margin: 8px 0;
+}
+
+/* Patient table container */
+#patientTable {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 15px;
+}
+
+/* Patient table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+/* Table headings */
+th {
+    background-color: #003366;
+    color: white;
+    padding: 12px;
+    text-align: left;
+    border: 1px solid #ccc;
+}
+
+/* Table cells */
+td {
+    padding: 10px;
+    border: 1px solid #ccc;
+}
+
+/* Alternate row colours */
+tbody tr:nth-child(even) {
+    background-color: #f2f6fa;
+}
+
+/* Table buttons */
+td button {
+    padding: 8px 12px;
+    margin: 4px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+
+    body {
+        padding: 10px;
+    }
+
+    section {
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    button {
+        width: 100%;
+        margin-right: 0;
+    }
+
+    table {
+        min-width: 900px;
+    }
 }

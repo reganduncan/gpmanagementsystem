@@ -750,3 +750,52 @@ function displayStatistics() {
 }
 // Display statistics when the page loads
 displayStatistics();
+
+// Sort and filter patient records
+function sortAndFilterPatients() {
+
+    // Get selected sort and filter options
+    const sortOption = document.getElementById("sortPatients").value;
+    const filterOption = document.getElementById("filterPatients").value;
+
+    // Make a copy of the patient collection
+    let filteredPatients = [...patientCollection];
+
+    // Filter patients by sex
+    if (filterOption !== "All") {
+        filteredPatients = filteredPatients.filter(function(patient) {
+            return patient.gender === filterOption;
+        });
+    }
+
+    // Sort patients
+    if (sortOption === "lastName") {
+        filteredPatients.sort(function(a, b) {
+            return a.lastName.localeCompare(b.lastName);
+        });
+    } else if (sortOption === "age") {
+        filteredPatients.sort(function(a, b) {
+            return calculateAge(a.dob) - calculateAge(b.dob);
+        });
+    } else if (sortOption === "bmi") {
+        filteredPatients.sort(function(a, b) {
+            return calculateBMI(a.height, a.weight) -
+                   calculateBMI(b.height, b.weight);
+        });
+    } else {
+        filteredPatients.sort(function(a, b) {
+            return a.id - b.id;
+        });
+    }
+
+    // Display the sorted and filtered patients
+    displayPatients(filteredPatients);
+}
+
+// Run when the sort option changes
+document.getElementById("sortPatients")
+    .addEventListener("change", sortAndFilterPatients);
+
+// Run when the filter option changes
+document.getElementById("filterPatients")
+    .addEventListener("change", sortAndFilterPatients);
